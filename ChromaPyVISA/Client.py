@@ -1,3 +1,4 @@
+
 import socket
 import json
 
@@ -8,10 +9,10 @@ client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 try:
     client.connect((HOST, PORT))
-    print("Connected to Ethernet server!")
+    print(f"Connected to Ethernet server at {HOST}:{PORT}!")
 
     # Read server responses.
-    file = client.makefile("r")
+    file = client.makefile("r", encoding="utf-8")
 
     while True:
         print("\n1. Get generator status")
@@ -33,11 +34,9 @@ try:
             print("Invalid selection")
             continue
 
-        # Send command to server.
         message = json.dumps(command) + "\n"
         client.sendall(message.encode("utf-8"))
 
-        # Receive server response.
         response = file.readline()
 
         if not response:
@@ -46,6 +45,9 @@ try:
 
         print("Server response:")
         print(json.dumps(json.loads(response), indent=4))
+
+except OSError as error:
+    print(f"Connection failed: {error}")
 
 finally:
     client.close()
